@@ -1,0 +1,638 @@
+/*
+ * The only theme for the deck (screen and print). scripts/export_pdf.py embeds
+ * this :root block in the speaker-notes PDF, so keep palette tokens here.
+ */
+:root {
+  --deck-bg: #ffffff;
+  --deck-text: #111827;
+  --deck-muted: #374151;
+  --deck-rule: #d1d5db;
+  --deck-accent: #1e3a8a;
+  --deck-accent-soft: #e8edf7;
+  --deck-code-bg: #f3f4f6;
+  --deck-code-text: #111827;
+  --deck-code-border: #d1d5db;
+  --deck-warn: #7c2d12;
+  --deck-warn-bg: #fff4e5;
+  --deck-warn-border: #c2410c;
+  --deck-good: #065f46;
+  --deck-good-bg: #ecfdf5;
+  --deck-good-border: #059669;
+
+  --r-background-color: var(--deck-bg);
+  --r-main-color: var(--deck-text);
+  --r-heading-color: var(--deck-text);
+  --r-link-color: var(--deck-accent);
+  --r-heading-font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --r-main-font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --r-code-font: "JetBrains Mono", "Fira Code", ui-monospace, "DejaVu Sans Mono", monospace;
+  --r-main-font-size: 30px;
+}
+
+/* ---------- Base (replaces Reveal's built-in theme) ---------- */
+
+html,
+body,
+.reveal-viewport {
+  background: var(--deck-bg);
+  background-color: var(--deck-bg);
+}
+
+.reveal {
+  font-family: var(--r-main-font);
+  font-size: var(--r-main-font-size);
+  font-weight: 400;
+  color: var(--deck-text);
+}
+
+.reveal ::selection {
+  background: var(--deck-accent-soft);
+}
+
+.reveal .slide-background {
+  background-color: var(--deck-bg);
+}
+
+.reveal .slides section {
+  text-align: left;
+  line-height: 1.32;
+  padding-top: 6px;
+}
+
+.reveal h1,
+.reveal h2,
+.reveal h3,
+.reveal h4 {
+  margin: 0 0 14px;
+  font-family: var(--r-heading-font);
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--deck-text);
+  word-wrap: break-word;
+}
+
+.reveal h1 {
+  font-size: 2.55em;
+  color: var(--deck-accent);
+  margin-top: 68px;
+}
+
+.reveal h2 {
+  font-size: 1.35em;
+  border-bottom: 3px solid var(--deck-accent);
+  padding-bottom: 0.2em;
+  margin-bottom: 0.52em;
+}
+
+.reveal h3 {
+  font-size: 0.96em;
+  color: var(--deck-accent);
+  margin-bottom: 8px;
+}
+
+.reveal p {
+  margin: 12px 0;
+  line-height: 1.34;
+}
+
+.reveal strong,
+.reveal b {
+  font-weight: 750;
+}
+
+.reveal em {
+  font-style: italic;
+}
+
+.reveal a {
+  color: var(--deck-accent);
+  text-decoration: none;
+}
+
+.reveal ul,
+.reveal ol {
+  display: block;
+  margin: 0 0 0 1.1em;
+  text-align: left;
+}
+
+.reveal ul {
+  list-style-type: disc;
+}
+
+.reveal ol {
+  list-style-type: decimal;
+}
+
+.reveal li {
+  margin-bottom: 0.36em;
+  line-height: 1.3;
+}
+
+.reveal li::marker {
+  color: var(--deck-accent);
+  font-weight: 700;
+}
+
+.reveal sup {
+  vertical-align: super;
+  font-size: smaller;
+}
+
+.reveal sub {
+  vertical-align: sub;
+  font-size: smaller;
+}
+
+/* ---------- Code: dark text on a light block ---------- */
+
+.reveal code {
+  font-family: var(--r-code-font);
+  text-transform: none;
+  tab-size: 4;
+  color: var(--deck-accent);
+  background: var(--deck-accent-soft);
+  padding: 0.05em 0.25em;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
+.reveal pre {
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 10px 0;
+  text-align: left;
+  font-family: var(--r-code-font);
+  font-size: 0.68em;
+  line-height: 1.38;
+  word-wrap: break-word;
+  background: var(--deck-code-bg);
+  border: 1px solid var(--deck-code-border);
+  border-left: 6px solid var(--deck-accent);
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.reveal pre code,
+.reveal pre code.hljs {
+  display: block;
+  box-sizing: border-box;
+  padding: 12px 18px;
+  overflow: auto;
+  max-height: 510px;
+  word-wrap: normal;
+  color: var(--deck-code-text);
+  background: var(--deck-code-bg);
+  font-size: 1em;
+  border-radius: 0 8px 8px 0;
+}
+
+.reveal .code-sm pre {
+  font-size: 0.55em;
+  line-height: 1.28;
+}
+
+.reveal .code-sm pre code,
+.reveal .code-sm pre code.hljs {
+  max-height: 560px;
+  padding: 10px 14px;
+}
+
+.reveal .code-xs pre {
+  font-size: 0.49em;
+  line-height: 1.24;
+}
+
+.reveal .code-xs pre code,
+.reveal .code-xs pre code.hljs {
+  max-height: 585px;
+  padding: 10px 14px;
+}
+
+/* Darker token colors than stock github.css so code survives a projector */
+.reveal .hljs-comment,
+.reveal .hljs-quote {
+  color: #374151;
+  font-style: italic;
+}
+
+.reveal .hljs-keyword,
+.reveal .hljs-meta,
+.reveal .hljs-selector-tag {
+  color: #a3112e;
+  font-weight: 600;
+}
+
+.reveal .hljs-string,
+.reveal .hljs-regexp {
+  color: #0a3069;
+}
+
+.reveal .hljs-number,
+.reveal .hljs-literal,
+.reveal .hljs-built_in {
+  color: #0b4fa3;
+}
+
+.reveal .hljs-title,
+.reveal .hljs-title.function_,
+.reveal .hljs-section {
+  color: #5b21b6;
+  font-weight: 600;
+}
+
+/* ---------- Figures & Plots ---------- */
+
+.reveal img {
+  display: block;
+  margin: 6px auto;
+  max-width: 100%;
+  max-height: 440px;
+  background: #ffffff;
+  border: 1px solid var(--deck-rule);
+  border-radius: 6px;
+}
+
+.reveal .plot-frame {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin: 6px auto 4px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.reveal .plot-frame img {
+  margin: 0;
+  border: none;
+  background: transparent;
+  border-radius: 4px;
+  max-height: 410px;
+}
+
+.reveal .plot-frame.compact img {
+  max-height: 350px;
+}
+
+.reveal .diagram {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 8px 0 4px;
+}
+
+.reveal .diagram svg {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  display: block;
+  font-family: var(--r-main-font);
+}
+
+.reveal .caption {
+  font-size: 0.60em;
+  color: var(--deck-muted);
+  text-align: center;
+  margin-top: 4px;
+}
+
+.reveal .attribution {
+  font-size: 0.48em;
+  color: #6b7280;
+  text-align: right;
+  margin-top: 6px;
+  line-height: 1.25;
+}
+
+.reveal .mini-diagram {
+  margin: 8px 0 6px;
+}
+
+.reveal .mini-diagram svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  font-family: var(--r-main-font);
+}
+
+/* ---------- Layout helpers ---------- */
+
+.reveal .kicker {
+  margin: 0 0 4px;
+  font-size: 0.56em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--deck-accent);
+}
+
+/* Subsection dividers (e.g. 2.1 / 2.2 / 2.3 inside Part 2): accent bar + progress tracker.
+   Markup: <div class="subsection"> kicker, h2, <div class="tracker"><span class="active">…</span>…</div> </div> */
+.reveal .subsection {
+  margin-top: 150px;
+  padding: 30px 0 34px 40px;
+  border-left: 18px solid var(--deck-accent);
+  border-radius: 0 14px 14px 0;
+  background: linear-gradient(90deg, var(--deck-accent-soft) 0%, rgba(232, 237, 247, 0) 90%);
+}
+
+.reveal .subsection .kicker {
+  margin: 0 0 8px;
+}
+
+.reveal .subsection h2 {
+  margin: 0;
+  font-size: 2.15em;
+  color: var(--deck-accent);
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.reveal .subsection .tracker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 34px;
+}
+
+.reveal .subsection .tracker span {
+  font-size: 0.56em;
+  font-weight: 650;
+  color: var(--deck-muted);
+  background: #ffffff;
+  border: 2px solid var(--deck-rule);
+  border-radius: 999px;
+  padding: 4px 16px;
+}
+
+.reveal .subsection .tracker span.active {
+  color: #ffffff;
+  background: var(--deck-accent);
+  border-color: var(--deck-accent);
+}
+
+.reveal .subsection .tracker span code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+.reveal .claim {
+  font-size: 1.05em;
+  margin-top: 16px;
+}
+
+.reveal .lead {
+  font-size: 1.02em;
+  line-height: 1.35;
+  margin: 8px 0 12px;
+}
+
+.reveal .hint {
+  font-size: 0.68em;
+  color: var(--deck-muted);
+  margin-top: 14px;
+}
+
+.reveal .two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  align-items: stretch;
+}
+
+.reveal .two-col.wide-left {
+  grid-template-columns: 1.48fr 1fr;
+}
+
+.reveal .two-col.wide-right {
+  grid-template-columns: 1fr 1.35fr;
+}
+
+.reveal .three-col {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  align-items: stretch;
+  margin-top: 10px;
+}
+
+.reveal .three-col .panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.reveal .three-col .panel .panel-footer {
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.reveal .panel {
+  border: 2px solid var(--deck-rule);
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: 0.84em;
+  background: #ffffff;
+}
+
+.reveal .panel.soft {
+  background: #f8fafc;
+}
+
+.reveal .panel.good {
+  border-color: var(--deck-accent);
+  background: var(--deck-accent-soft);
+}
+
+.reveal .panel.warn {
+  border-color: var(--deck-warn-border);
+  background: var(--deck-warn-bg);
+}
+
+.reveal .panel h3 {
+  margin-bottom: 8px;
+}
+
+.reveal .panel ol,
+.reveal .panel ul {
+  margin-bottom: 0;
+}
+
+.reveal .stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 24px;
+  margin: 20px 0 8px;
+}
+
+.reveal .stat {
+  border-top: 6px solid var(--deck-accent);
+  padding-top: 10px;
+}
+
+.reveal .stat .big {
+  font-size: 2.2em;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--deck-accent);
+  letter-spacing: -0.03em;
+}
+
+.reveal .stat .label {
+  margin-top: 8px;
+  font-size: 0.78em;
+  line-height: 1.3;
+  color: var(--deck-text);
+}
+
+.reveal .stat.dim {
+  border-top-color: var(--deck-muted);
+}
+
+.reveal .stat.dim .big {
+  color: var(--deck-muted);
+}
+
+.reveal .callout {
+  background: var(--deck-accent-soft);
+  border-left: 6px solid var(--deck-accent);
+  border-radius: 6px;
+  padding: 12px 18px;
+  margin: 14px 0;
+  font-size: 0.84em;
+}
+
+.reveal .callout-warn {
+  background: var(--deck-warn-bg);
+  border-left: 6px solid var(--deck-warn-border);
+  color: var(--deck-warn);
+  border-radius: 6px;
+  padding: 12px 18px;
+  margin: 14px 0;
+  font-size: 0.84em;
+}
+
+.reveal .pill {
+  display: inline-block;
+  background: var(--deck-accent-soft);
+  border: 2px solid var(--deck-accent);
+  color: var(--deck-accent);
+  border-radius: 999px;
+  padding: 3px 14px;
+  font-size: 0.6em;
+  font-weight: 700;
+  margin: 0 10px 10px 0;
+}
+
+.reveal .pill code {
+  background: transparent;
+  padding: 0;
+}
+
+.reveal .badge {
+  display: inline-block;
+  align-self: flex-start;
+  background: var(--deck-accent);
+  color: #ffffff;
+  border-radius: 5px;
+  padding: 2px 9px;
+  font-size: 0.68em;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  margin-bottom: 6px;
+}
+
+.reveal .step-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.reveal .step-list li {
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  background: #f8fafc;
+  border-left: 4px solid var(--deck-accent);
+  border-radius: 4px;
+  font-size: 0.78em;
+}
+
+/* ---------- Tables ---------- */
+
+.reveal table {
+  font-size: 0.75em;
+  border-collapse: collapse;
+  border-spacing: 0;
+  width: 100%;
+  margin: 10px 0;
+}
+
+.reveal table th {
+  background: var(--deck-accent);
+  color: #ffffff;
+  font-weight: 700;
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: none;
+}
+
+.reveal table th code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+.reveal table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--deck-rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.reveal table tr:nth-child(even) td {
+  background: #f7f8fa;
+}
+
+/* ---------- Reveal chrome ---------- */
+
+.reveal .controls {
+  color: var(--deck-accent);
+}
+
+.reveal .progress {
+  background: rgba(0, 0, 0, 0.1);
+  color: var(--deck-accent);
+}
+
+.reveal .slide-number {
+  background: transparent;
+  color: var(--deck-muted);
+  font-family: var(--r-main-font);
+  font-size: 16px;
+  right: auto;
+  left: 14px;
+}
+
+/* ---------- Print: same light page as screen ---------- */
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  html,
+  body,
+  .reveal-viewport,
+  .reveal .slide-background,
+  .reveal .pdf-page {
+    background-color: var(--deck-bg) !important;
+  }
+}

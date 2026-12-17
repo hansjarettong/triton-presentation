@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpenAI Triton — Low-Level GPU Kernels, Memory Layout, Reductions &amp; Matmul</title>
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github.min.css"
+    />
+    <link rel="stylesheet" href="custom.css" />
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides" id="deck-slides"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/markdown/markdown.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/math/math.js"></script>
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const showNotesParam = params.get("showNotes");
+      const showNotes =
+        showNotesParam === "separate-page"
+          ? "separate-page"
+          : showNotesParam === "true";
+      const includeDemoCells = params.get("includeDemoCells") === "true";
+
+      function joinSource(src) {
+        return Array.isArray(src) ? src.join("") : (src || "");
+      }
+
+      function collectCellImages(nb) {
+        const map = {};
+        for (const cell of nb.cells || []) {
+          if (cell.cell_type !== "code") continue;
+          const key = cell.metadata?.output_key || cell.id;
+          if (!key) continue;
+          const imgs = [];
+          for (const out of cell.outputs || []) {
+            const png = out?.data?.["image/png"];
+            if (!png) continue;
+            const b64 = joinSource(png).replace(/\s+/g, "");
+            if (b64) imgs.push(`data:image/png;base64,${b64}`);
+          }
+          if (imgs.length > 0) map[key] = imgs;
+        }
+        return map;
+      }
+
+      function resolveNotebookOutputs(md, cellImages) {
+        return md.replace(
+          /<!--\s*nb-output:\s*([a-zA-Z0-9_-]+)(?::(\d+))?\s*-->/g,
+          (_, cellId, idxStr) => {
+            const idx = idxStr ? parseInt(idxStr, 10) : 0;
+            const url = cellImages[cellId]?.[idx];
+            if (url) {
+              return `<img src="${url}" alt="${cellId} benchmark plot" />`;
+            }
+            return (
+              `<div class="callout-warn">` +
+              `<strong>Plot not generated yet:</strong> run cell <code>${cellId}</code> ` +
+              `in <code>triton_presentation.ipynb</code> (or <code>docker compose run --rm bench</code>).` +
+              `</div>`
+            );
+          }
+        );
+      }
+
+      function rewriteAssetPaths(md) {
+        return md
+          .replace(/src="assets\//g, 'src="../assets/')
+          .replace(/src='assets\//g, "src='../assets/")
+          .replace(/\]\(assets\//g, "](../assets/")
+          .replace(/src="slides\//g, 'src="')
+          .replace(/src='slides\//g, "src='")
+          .replace(/\]\(slides\//g, "](");
+      }
+
+      function makeMarkdownSection(slideObj) {
+        const sec = document.createElement("section");
+        sec.setAttribute("data-markdown", "");
+        sec.setAttribute("data-separator-notes", "^<!--SPEAKER_NOTES-->$");
+        const ta = document.createElement("textarea");
+        ta.setAttribute("data-template", "");
+        const body = slideObj.body.join("\n\n");
+        const notes = slideObj.notes.join("\n\n");
+        ta.textContent = notes
+          ? `${body}\n\n<!--SPEAKER_NOTES-->\n${notes}`
+          : body;
+        sec.appendChild(ta);
+        return sec;
+      }
+
+      function buildSlidesFromNotebook(nb) {
+        const cellImages = collectCellImages(nb);
+        const groups = [];
+        let currentSlide = null;
+
+        for (const cell of nb.cells || []) {
+          let slideType = cell.metadata?.slideshow?.slide_type || "";
+          if (slideType === "skip") {
+            if (!includeDemoCells) continue;
+            slideType = "subslide";
+          }
+
+          let src = joinSource(cell.source).trim();
+          if (!src) continue;
+
+          if (slideType === "notes") {
+            if (currentSlide) currentSlide.notes.push(src);
+            continue;
+          }
+
+          if (cell.cell_type === "code") {
+            src = "```python\n" + src + "\n```";
+          } else {
+            src = resolveNotebookOutputs(rewriteAssetPaths(src), cellImages);
+          }
+
+          if (slideType === "slide" || groups.length === 0) {
+            currentSlide = { body: [src], notes: [] };
+            groups.push([currentSlide]);
+          } else if (slideType === "subslide") {
+            currentSlide = { body: [src], notes: [] };
+            groups[groups.length - 1].push(currentSlide);
+          } else {
+            currentSlide.body.push(src);
+          }
+        }
+
+        const container = document.getElementById("deck-slides");
+        for (const group of groups) {
+          if (group.length === 1) {
+            container.appendChild(makeMarkdownSection(group[0]));
+          } else {
+            const stack = document.createElement("section");
+            for (const slideObj of group) {
+              stack.appendChild(makeMarkdownSection(slideObj));
+            }
+            container.appendChild(stack);
+          }
+        }
+      }
+
+      async function initDeck() {
+        try {
+          const resp = await fetch("../triton_presentation.ipynb", {
+            cache: "no-store",
+          });
+          if (!resp.ok) {
+            throw new Error(`HTTP ${resp.status} ${resp.statusText}`);
+          }
+          const nb = await resp.json();
+          buildSlidesFromNotebook(nb);
+        } catch (err) {
+          const container = document.getElementById("deck-slides");
+          const errSec = document.createElement("section");
+          errSec.innerHTML =
+            "<h2>Unable to load triton_presentation.ipynb</h2>" +
+            `<p>${err.message}</p>` +
+            "<p>Serve the repository root over HTTP (e.g. <code>docker compose up slides</code>).</p>";
+          container.appendChild(errSec);
+        }
+
+        await Reveal.initialize({
+          width: 1280,
+          height: 720,
+          margin: 0.05,
+          hash: true,
+          slideNumber: "c/t",
+          transition: "none",
+          center: false,
+          showNotes: showNotes,
+          pdfSeparateFragments: false,
+          pdfMaxPagesPerSlide: 1,
+          plugins: [
+            RevealMarkdown,
+            RevealHighlight,
+            RevealNotes,
+            RevealMath.KaTeX,
+          ],
+        });
+      }
+
+      initDeck();
+    </script>
+  </body>
+</html>

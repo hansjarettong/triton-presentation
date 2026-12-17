@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.triton/
+torch_compile_debug/
+/tmp/
+.DS_Store
+triton_presentation.pdf
+triton_speaker_notes.pdf
